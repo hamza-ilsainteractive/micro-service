@@ -1,135 +1,208 @@
-# Turborepo starter
+# Microservices Architecture with NestJS
 
-This Turborepo starter is maintained by the Turborepo core team.
+This project demonstrates a microservices architecture using NestJS with TCP transport and an API Gateway pattern.
 
-## Using this example
+## Architecture Overview
 
-Run the following command:
+The system consists of four main components:
 
-```sh
-npx create-turbo@latest
+1. **API Gateway** (Port 3000) - Single entry point for all client requests
+2. **Order Service** (Port 3001) - Handles order management
+3. **Product Service** (Port 3002) - Handles product catalog
+4. **User Service** (Port 3003) - Handles user management
+
+## Message Patterns
+
+Each microservice controller implements specific message patterns for inter-service communication:
+
+### Order Service Controller Patterns
+- `create_order` - Create a new order
+- `get_order` - Get order by ID
+- `get_orders` - Get all orders or orders by user
+- `update_order_status` - Update order status
+
+### Product Service Controller Patterns
+- `create_product` - Create a new product
+- `get_product` - Get product by ID
+- `get_products` - Get all products or products by category
+- `update_product_stock` - Update product stock
+- `update_product` - Update product details
+
+### User Service Controller Patterns
+- `create_user` - Create a new user
+- `get_user` - Get user by ID
+- `get_user_by_email` - Get user by email
+- `get_users` - Get all users or users by role
+- `update_user` - Update user details
+- `delete_user` - Delete user
+
+## Getting Started
+
+### Prerequisites
+- Node.js (v18 or higher)
+- npm or yarn
+
+### Installation
+
+1. Install dependencies for all services:
+```bash
+npm install
+cd apps/order-service && npm install
+cd ../product-service && npm install
+cd ../user-service && npm install
+cd ../api-gateway && npm install
 ```
 
-## What's inside?
+### Running the Services
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+1. **Start Order Service:**
+```bash
+cd apps/order-service
+npm run start:dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+2. **Start Product Service:**
+```bash
+cd apps/product-service
+npm run start:dev
 ```
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+3. **Start User Service:**
+```bash
+cd apps/user-service
+npm run start:dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+4. **Start API Gateway:**
+```bash
+cd apps/api-gateway
+npm run start:dev
 ```
 
-### Remote Caching
+## API Endpoints
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### Users
+- `POST /users` - Create a new user
+- `GET /users` - Get all users (optional: ?role=admin)
+- `GET /users/:id` - Get user by ID
+- `GET /users/email/:email` - Get user by email
+- `PUT /users/:id` - Update user
+- `DELETE /users/:id` - Delete user
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+### Products
+- `POST /products` - Create a new product
+- `GET /products` - Get all products (optional: ?category=electronics)
+- `GET /products/:id` - Get product by ID
+- `PUT /products/:id` - Update product
+- `PUT /products/:id/stock` - Update product stock
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+### Orders
+- `POST /orders` - Create a new order
+- `GET /orders` - Get all orders (optional: ?userId=123)
+- `GET /orders/:id` - Get order by ID
+- `PUT /orders/:id/status` - Update order status
+
+## Example Usage
+
+### Create a User
+```bash
+curl -X POST http://localhost:3000/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "john@example.com",
+    "name": "John Doe",
+    "password": "password123",
+    "role": "customer"
+  }'
+```
+
+### Create a Product
+```bash
+curl -X POST http://localhost:3000/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "iPhone 15",
+    "description": "Latest iPhone model",
+    "price": 999.99,
+    "stock": 50,
+    "category": "electronics"
+  }'
+```
+
+### Create an Order
+```bash
+curl -X POST http://localhost:3000/orders \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": "123",
+    "productId": "456",
+    "quantity": 2,
+    "totalAmount": 1999.98
+  }'
+```
+
+## Project Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+micro-service/
+├── apps/
+│   ├── api-gateway/          # API Gateway (Port 3000)
+│   │   ├── src/
+│   │   │   ├── controllers/  # REST API controllers
+│   │   │   ├── services/     # Client services for microservices
+│   │   │   └── dto/          # Data Transfer Objects
+│   ├── order-service/        # Order Microservice (Port 3001)
+│   │   ├── src/
+│   │   │   ├── order/        # Order module
+│   │   │   │   ├── dto/      # Order DTOs
+│   │   │   │   ├── order.service.ts    # Business logic
+│   │   │   │   └── order.controller.ts # Message patterns
+│   ├── product-service/      # Product Microservice (Port 3002)
+│   │   ├── src/
+│   │   │   ├── product/      # Product module
+│   │   │   │   ├── dto/      # Product DTOs
+│   │   │   │   ├── product.service.ts    # Business logic
+│   │   │   │   └── product.controller.ts # Message patterns
+│   └── user-service/         # User Microservice (Port 3003)
+│       ├── src/
+│       │   ├── users/        # User module
+│       │   │   ├── dto/      # User DTOs
+│       │   │   ├── users.service.ts    # Business logic
+│       │   │   └── users.controller.ts # Message patterns
+└── packages/                 # Shared packages
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+## Development
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Adding New Message Patterns
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+1. Add the message pattern handler in the respective controller
+2. Add the corresponding business logic method in the service
+3. Add the corresponding method in the client service
+4. Add the REST endpoint in the API gateway controller
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
+### Error Handling
 
-## Useful Links
+The services include basic error handling for common scenarios:
+- Resource not found
+- Validation errors
+- Business logic violations
 
-Learn more about the power of Turborepo:
+### Data Persistence
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+Currently, all services use in-memory storage. For production, you would want to:
+- Add database connections (PostgreSQL, MongoDB, etc.)
+- Implement proper data persistence
+- Add data validation and sanitization
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.
